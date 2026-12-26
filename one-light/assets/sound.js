@@ -1,0 +1,11 @@
+/* Wind, sea, rain and a far foghorn, made in the browser. No audio files. Off until asked for. */
+window.Sound=(function(){let C,N,on=false;
+function build(){C=new (window.AudioContext||window.webkitAudioContext)();const b=C.createBuffer(1,C.sampleRate*3,C.sampleRate),d=b.getChannelData(0);let p=0,q=0,r=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;p=.99765*p+w*.099;q=.963*q+w*.2965;r=.57*r+w*1.0526;d[i]=(p+q+r+w*.1848)*.11}
+ const noise=()=>{const s=C.createBufferSource();s.buffer=b;s.loop=true;s.start(0,Math.random()*2.5);return s},filt=(t,f,q)=>{const x=C.createBiquadFilter();x.type=t;x.frequency.value=f;x.Q.value=q||.7;return x},gain=v=>{const g=C.createGain();g.gain.value=v;return g};
+ const master=gain(0),muf=filt('lowpass',900,.3);master.connect(C.destination);muf.connect(master);const ch=(t,f,q)=>{const F=filt(t,f,q),G=gain(0);noise().connect(F).connect(G).connect(muf);return[F,G]};
+ N={master,muf,sea:ch('lowpass',480),wind:ch('bandpass',700),rain:ch('highpass',2600)}}
+function horn(){if(!on)return;const t=C.currentTime,g=C.createGain(),f=C.createBiquadFilter();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.4);g.gain.setValueAtTime(.16,t+2);g.gain.exponentialRampToValueAtTime(.0008,t+4.2);f.type='lowpass';f.frequency.value=520;f.connect(g);g.connect(N.muf);[[92,'square',.5],[138.5,'sawtooth',.3]].forEach(([h,y,v])=>{const o=C.createOscillator(),k=C.createGain();o.type=y;o.frequency.value=h;k.gain.value=v;o.connect(k).connect(f);o.start(t);o.stop(t+4.4)})}
+/* inside: 1 in the wheelhouse, 0 outside. storm: 1 at the start, calmer later */
+function mix(inside,storm,now){if(!on)return;const t=C.currentTime,s=.5+.5*Math.sin(now*.55)+.25*Math.sin(now*1.37);N.muf.frequency.setTargetAtTime(13000-12100*inside,t,.3);N.sea[1].gain.setTargetAtTime(.11+.08*s+.07*storm,t,.15);N.sea[0].frequency.setTargetAtTime(380+260*s+180*storm,t,.2);N.wind[1].gain.setTargetAtTime(.03+.05*storm,t,.2);N.wind[0].frequency.setTargetAtTime(560+240*Math.sin(now*.23),t,.2);N.rain[1].gain.setTargetAtTime(.055*storm,t,.3)}
+function toggle(){if(!C)build();on=!on;C.resume();N.master.gain.setTargetAtTime(on?.9:0,C.currentTime,.25);return on}
+return{toggle,mix,horn,get on(){return on}}})();
