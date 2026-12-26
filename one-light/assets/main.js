@@ -1,6 +1,6 @@
 (function(){
 const $=s=>document.querySelector(s),root=document.documentElement,film=$('#film'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const tall=()=>innerWidth/innerHeight<.95,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const tall=()=>innerWidth/innerHeight<.75,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const SRC={l:{img:'assets/hero-l-1920.webp',mask:'assets/mask-l.png',lamp:[.893,.132],aim:[.5,.3],fx:.9,film:'assets/opening-l.mp4',poster:'assets/poster-l.jpg'},p:{img:'assets/hero-p-1080.webp',mask:'assets/mask-p.png',lamp:[.704,.139],aim:[.1,.25],film:'assets/opening-p.mp4',poster:'assets/poster-p.jpg'}};
 let kind=tall()?'p':'l',hero=null,serv=null,pointer=null;
 
